@@ -6,6 +6,10 @@
 
 # Benchmark Radar™
 
+[Open the independent mirror](https://radar.anormalm.com/) · [Source and licenses](https://radar.anormalm.com/mirror/)
+
+The mirror is a snapshot of [Benchmark Radar](https://benchmark-radar.org/) by Koutian Wu and contributors. For current data and daily updates, use the original site.
+
 <p align="center">
   <a href="https://huggingface.co/papers/date/2026-09-14"><img src="site/assets/hf-paper-of-the-day.svg" alt="Hugging Face: #1 Paper of the Day, September 14, 2026" width="360"></a>
 </p>
