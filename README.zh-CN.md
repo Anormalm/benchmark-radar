@@ -6,6 +6,10 @@
 
 # Benchmark Radar™
 
+[打开独立镜像](https://radar.anormalm.com/) · [来源与许可](https://radar.anormalm.com/mirror/)
+
+镜像保留了 Koutian Wu 和其他贡献者开发的 [Benchmark Radar](https://benchmark-radar.org/) 的一个历史版本。最新数据和每日更新请查看原站。
+
 <p align="center">
   <a href="https://huggingface.co/papers/date/2026-09-14"><img src="site/assets/hf-paper-of-the-day.svg" alt="Hugging Face 每日论文第 1 名，2026 年 9 月 14 日" width="360"></a>
 </p>
