@@ -1,0 +1,36 @@
+name: Catalog integrity
+on:
+  push:
+    branches: [main, 'codex/**']
+    paths:
+      - 'data/**'
+      - 'config*'
+      - 'config/**'
+      - 'src/**'
+      - 'tests/test_catalog_coverage.py'
+      - '.github/workflows/catalog-integrity.yml'
+      - 'pyproject.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # The catalog is built entirely from local data, independent of the paper.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -e '.[dev]'
+      - run: ruff check tests/test_catalog_coverage.py && ruff format --check tests/test_catalog_coverage.py
+      - run: benchmark-radar normalize-catalog
+      - run: benchmark-radar classify
+      - run: benchmark-radar build-data-release
+      - run: pytest -q tests/test_catalog_coverage.py

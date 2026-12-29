@@ -35,18 +35,30 @@ def test_every_report_benchmark_joins_the_catalog_even_without_scores(catalog):
 
 
 def test_index_shards_offline_release_and_exports_have_identical_records(catalog, tmp_path):
-    expected = {row["slug"] for row in catalog["benchmarks"]}
-    assert len(expected) == catalog["count"]
+    rows = catalog["benchmarks"]
+    expected = {row["slug"] for row in rows}
+    assert len(expected) == len(rows) == catalog["count"]
+    assert len({row["key"] for row in rows}) == len(rows)
     assert {path.stem for path in Path("site/data/benchmarks").glob("*.json")} == expected
     with zipfile.ZipFile("site/data/cli/benchmark-radar-data.zip") as archive:
-        offline = json.loads(archive.read("benchmark-index.json"))
-        assert offline == catalog
-        assert {
-            Path(name).stem for name in archive.namelist() if name.startswith("benchmarks/")
-        } == expected
+        names = archive.namelist()
+        assert len(names) == len(set(names)), "Duplicate archive members"
+        assert json.loads(archive.read("benchmark-index.json")) == catalog
+        assert {name for name in names if name.startswith("benchmarks/")} == {
+            f"benchmarks/{slug}.json" for slug in expected
+        }
+        for row in rows:
+            member = f"benchmarks/{row['slug']}.json"
+            payload = archive.read(member)
+            assert payload == (Path("site/data") / member).read_bytes(), member
+            shard = json.loads(payload)
+            for field in ("key", "slug", "source", "name"):
+                assert shard["record"][field] == row[field], (member, field)
+            count = sum(len(group["rows"]) for group in shard["scores_by_source"].values())
+            assert count == row["score_count"], member
     exported = write_exports(tmp_path)
     ranking = json.loads(exported["json"].read_text())
-    assert {row["benchmark_id"] for row in ranking["entries"]} == expected
+    assert Counter(row["benchmark_id"] for row in ranking["entries"]) == Counter(expected)
 
 
 def test_documents_and_scores_retain_common_citation_edges(catalog):
